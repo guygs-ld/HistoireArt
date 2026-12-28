@@ -24,7 +24,7 @@ const melange = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 let mem = { vus: {}, serie: 0, dernier: 0, record: 0 };
 try { mem = { ...mem, ...JSON.parse(localStorage.getItem('histoire-art') || '{}') }; } catch { }
 const garde = () => { try { localStorage.setItem('histoire-art', JSON.stringify(mem)); } catch { } };
-const compteur = () => { $('#vus').innerHTML = `<i class="pt"></i>${Object.keys(mem.vus).filter(i => PT[i]).length} / ${PEINTRES.length}`; };
+const compteur = () => { $('#vus').innerHTML = `${Object.keys(mem.vus).filter(i => PT[i]).length} / ${PEINTRES.length}`; };
 const marque = id => { if (!mem.vus[id]) { mem.vus[id] = 1; garde(); } compteur(); document.querySelectorAll(`.vign[data-p="${id}"]`).forEach(e => e.classList.add('vu')); };
 
 /* ---- Images : vignette légère d'abord, grande version seulement si l'écran en a besoin ---- */
