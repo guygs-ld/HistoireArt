@@ -42,7 +42,7 @@ function vignette(p) {
 }
 
 /* ---- Par jour : même carte pour tout le monde, change à minuit (heure locale). L'ordre ci-dessous démarre le 28 décembre 2026 puis recommence avec un autre tableau et une autre anecdote. ---- */
-const DUJOUR = 'van-gogh vermeer hokusai leonard klimt magritte caravage monet bruegel matisse michel-ange picasso turner botticelli dali toulouse-lautrec rembrandt munch vigee-le-brun kandinsky kahlo van-eyck degas goya hopper arcimboldo seurat raphael mondrian delacroix warhol velazquez rousseau durer manet chagall artemisia modigliani fragonard cezanne banksy bosch renoir friedrich pollock mucha titien malevitch courbet duchamp holbein gauguin rubens basquiat schiele morisot giotto rothko gericault wood david caillebotte greco millais gris ingres millet'.split(' ').map(i => PT[i]);
+const DUJOUR = 'van-gogh vermeer hokusai leonard klimt burne-jones magritte franz-marc caravage monet braque bruegel kirchner matisse pissarro michel-ange picasso dufy turner beardsley botticelli simone-martini dali toulouse-lautrec invader rembrandt klee munch signac vigee-le-brun kandinsky tintoret kahlo constable van-eyck fra-angelico degas goya utamaro hopper daumier arcimboldo hiroshige seurat raphael vuillard mondrian miro delacroix cranach warhol velazquez cross rousseau soutine durer mitchell manet chagall hals artemisia duccio modigliani van-der-weyden fragonard cezanne bellows banksy derain bosch steinlen renoir friedrich memling pollock max-ernst mucha rossetti titien malevitch lichtenstein courbet leyster duchamp bronzino holbein gauguin cassatt rubens boucher basquiat rosa-bonheur schiele morisot labille-guiard giotto rockwell rothko la-tour gericault wood hockney david haring caillebotte delaunay greco millais watteau gris de-kooning ingres utrillo millet'.split(' ').map(i => PT[i]);
 const num = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 const carte = n => { const N = DUJOUR.length, i = n - 20815, p = DUJOUR[((i % N) + N) % N], tour = Math.max(0, Math.floor(i / N)); return { p, tour }; };
 const jourTxt = (d, o) => { const s = d.toLocaleDateString('fr-FR', o); return s[0].toUpperCase() + s.slice(1); };
@@ -58,11 +58,7 @@ function jour() {
     if (mem.dernier !== n) { mem.serie = mem.dernier === n - 1 ? mem.serie + 1 : 1; mem.dernier = n; garde(); }
   }
   const quand = recul ? '' : mem.serie > 1 ? ` · ${mem.serie} jours de suite` : '';
-  const sem = [];
-  for (let r = 0; r < 6; r++) {
-    const e = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - r), q = carte(num(e)).p;
-    sem.push(`<li><a href="#jour" data-recul="${r}"${r === recul ? ' aria-current="date"' : ''}>${mini(q, '160px')}<b>${court(q)}</b><small>${r ? jourTxt(e, { weekday: 'long' }) : "Aujourd'hui"}</small></a></li>`);
-  }
+  const jourDe = r => { const q = carte(num(auj) - r).p; return `<li><a href="#jour" data-recul="${r}"${r === recul ? ' aria-current="date"' : ''}>${mini(q, '(max-width:760px) 30vw, 200px')}<b>${court(q)}</b><small>${r ? 'Hier' : "Aujourd'hui"}</small></a></li>`; };
   const dem = carte(num(auj) + 1).p;
   vue('jour').innerHTML = `
   <div class="mur jour" style="${mur(m)}"><div class="in">
@@ -76,7 +72,7 @@ function jour() {
     </div></div></div>
   ${!k ? `<div class="in" style="padding-top:clamp(26px,4vw,48px)"><h2 style="font-size:22px;margin-bottom:6px">À quoi ressemble ce tableau</h2><p style="max-width:62ch">${o[4]}</p></div>` : t2 ? `<div class="in second"><div>${cadre(k2, '(max-width:760px) 92vw, 460px')}</div><div><h2>À voir aussi</h2><p><b>${t2.titre}</b>, ${t2.date}. ${t2.lieu}.</p><p style="margin-top:10px">${t2.voir}</p></div></div>` : ''}
   ${vie(p)}
-  <div class="in sem"><h2>Les derniers jours</h2><ul>${sem.join('')}<li><div class="flou">${mini(dem, '60px')}<b>Demain</b><small>Une idée ?</small></div></li></ul></div>`;
+  <div class="in sem"><h2>Hier, aujourd'hui, demain</h2><ul>${jourDe(1)}${jourDe(0)}<li><div class="flou">${mini(dem, '60px')}<b>Une idée ?</b><small>Demain</small></div></li></ul></div>`;
 }
 
 /* ---- Frise ---- */
@@ -111,11 +107,11 @@ function mosaique() {
   galerie = TOILES.filter(t => { const an = +t.date.match(/\d{4}/)[0]; return an >= a && an < b && mots.every(w => (t.cle ||= minus([t.titre, t.p.nom, t.lieu, t.date, MV[t.p.mv].nom].join(' '))).includes(w)); });
   $('#mosa').innerHTML = galerie.map(t => { const [w, h, , c] = IMAGES[t.k], r = Math.max(.66, Math.min(2.2, w / h)); return `<button data-zoom="${t.k}" style="--r:${r.toFixed(3)}"><i style="--c:${c}">${img(t.k, `(max-width:760px) ${Math.round(r * 190)}px, ${Math.round(r * 240)}px`)}</i><b>${t.titre}</b><small>${court(t.p)}, ${t.date}</small></button>`; }).join('') || `<p class="rien">Aucun tableau trouvé. Essaie un peintre, une ville ou un musée.</p>`;
 }
-// Les tableaux encore sous droits, à compléter avec tes images, et le passage d'un appareil à l'autre
+// Les tableaux sous droits ou sans photo libre, à compléter avec tes images, et le passage d'un appareil à l'autre
 function manquants() {
   const l = ORDRE.flatMap(p => p.o.filter(o => !o[0] || URLS[o[0]]).map(o => [p, o])), n = l.filter(([, o]) => o[0]).length;
   return `<section class="miens"><h2>Ajouter les tableaux manquants</h2>
-  <p>Ces ${l.length} tableaux sont encore sous droits. Choisis une image pour chacun : elle s'affiche partout dans l'application et reste sur cet appareil.</p>
+  <p>Ces ${l.length} tableaux sont encore sous droits, ou sans photo libre. Choisis une image pour chacun : elle s'affiche partout dans l'application et reste sur cet appareil.</p>
   <ul>${l.map(([p, o]) => `<li><span><b>${o[1]}</b><a href="#peintre-${p.id}">${p.nom}</a></span><label class="btn${o[0] ? '' : ' plein'}">${o[0] ? 'Changer' : 'Ajouter'}<input type="file" accept="image/*" data-accroche="${cle(p, o)}" aria-label="Image pour ${attr(o[1])}"></label></li>`).join('')}</ul>
   <h3>Les retrouver sur un autre appareil</h3>
   <p>Enregistre tes images dans un fichier et envoie-le sur ta tablette ou ton téléphone. Là-bas, ouvre cette page et choisis « Reprendre un fichier ».</p>
@@ -134,7 +130,7 @@ function tableaux() {
 /* ---- Fiche d'un peintre ---- */
 // Son histoire, ses dates, son style
 const vie = p => `<div class="in vie"><div><h2>Son histoire</h2><p>${p.plus}</p><div class="patte"><h3>Sa patte</h3><p>${p.patte}</p></div></div><div><h2>En quelques dates</h2><ol>${p.dates.map(([a, t]) => `<li><b>${a}</b><span>${t}</span></li>`).join('')}</ol></div></div>`;
-// Tableau encore sous droits : une case vide, à remplir avec ta propre image si tu veux
+// Tableau sous droits ou sans photo libre : une case vide, à remplir avec ta propre image si tu veux
 const cle = (p, o) => `${p.id}_${p.o.indexOf(o)}`;
 const vide = (p, o) => `<div class="case grande"><label class="btn">Accrocher mon image<input type="file" accept="image/*" data-accroche="${cle(p, o)}"></label><small class="aide"></small></div>`;
 const legende = (p, o) => `<p class="cartel"><b>${o[1]}</b>, ${o[2]}<br>${o[3]}<br><a href="${lienImage(o, p)}" target="_blank" rel="noopener">Voir le tableau en ligne</a></p>`;

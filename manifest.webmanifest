@@ -1,7 +1,7 @@
 {
   "name": "Histoire de l'art",
   "short_name": "Histoire art",
-  "description": "Une carte par jour, une frise de 27 mouvements, 67 peintres et un quiz.",
+  "description": "Une carte par jour, une frise de 27 mouvements, 114 peintres et un quiz.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

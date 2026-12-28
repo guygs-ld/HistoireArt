@@ -3,7 +3,7 @@
 Une petite application pour apprendre l'histoire de la peinture : simple, rapide, amusante.
 
 - **Par jour** : un peintre par jour, son histoire en bref et un tableau
-- **Frise** : 27 mouvements, du Moyen Âge à l'art urbain, et 67 peintres
+- **Frise** : 27 mouvements, du Moyen Âge à l'art urbain, et 114 peintres
 - **Tableaux** : la galerie, avec recherche et filtres
 - **Quiz** : 10 questions par partie
 
@@ -55,5 +55,5 @@ La progression, le record du quiz et les images que tu accroches restent dans to
 
 ## Crédits
 
-- Tableaux : œuvres du domaine public, via Wikimedia Commons, la National Gallery of Art (Washington) et le Metropolitan Museum (New York), en libre accès. Les tableaux encore sous droits sont remplacés par une case vide.
+- Tableaux : œuvres du domaine public, via Wikimedia Commons, la National Gallery of Art (Washington), le Metropolitan Museum (New York) et le Cleveland Museum of Art, en libre accès. Les tableaux encore sous droits, ou sans photo libre, sont remplacés par une case vide.
 - Polices : Syne et Hanken Grotesk, sous licence SIL Open Font License 1.1.

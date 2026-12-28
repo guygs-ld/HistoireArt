@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Histoire de l'art</title>
-<meta name="description" content="Apprendre l'histoire de la peinture : une carte par jour, une frise de 27 mouvements, 67 peintres et un quiz.">
+<meta name="description" content="Apprendre l'histoire de la peinture : une carte par jour, une frise de 27 mouvements, 114 peintres et un quiz.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
@@ -96,7 +96,7 @@ main{min-height:80vh}
 .second .cadre img{max-height:300px;max-width:min(46vw,460px)}
 .second h2{font-size:22px;margin-bottom:6px}
 .sem{padding-block:8px 48px}
-.sem ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.sem ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,200px));gap:clamp(10px,2vw,20px)}
 .sem a,.sem div{display:block;text-decoration:none;font-size:15px;line-height:1.25}
 .sem i{display:block;aspect-ratio:3/4;border-radius:6px;overflow:hidden;margin-bottom:8px;background:var(--c)}
 .sem .case{background:var(--m)}
@@ -108,7 +108,6 @@ main{min-height:80vh}
  .jour{padding-top:18px}
  .jour figure .cadre img{max-height:50vh}
  .second{grid-template-columns:1fr}.second .cadre img{max-width:100%;max-height:46vh}
- .sem ul{display:flex;overflow-x:auto;margin-inline:-16px;padding:0 16px 8px;scroll-padding-left:16px;scroll-snap-type:x proximity}.sem li{flex:0 0 118px;scroll-snap-align:start}
 }
 </style>
 <section data-vue="jour"></section>
@@ -235,9 +234,9 @@ dialog nav{display:flex;gap:8px;align-items:center}dialog nav button,dialog nav 
 <dialog id="aide-installer" aria-labelledby="titre-installer"><h2 id="titre-installer" tabindex="-1" autofocus style="outline:0">Installer l'application</h2><div id="etapes-installer"></div><form method="dialog"><button class="btn">Fermer</button></form><p id="diag-installer"></p></dialog>
 <div id="maj" role="status" hidden>Nouvelle version prête<button>Actualiser</button></div>
 
-<footer style="border-top:1px solid var(--line);color:var(--soft);font-size:15px"><div class="in" style="padding-block:20px 28px">Images : œuvres du domaine public, via Wikimedia Commons, la National Gallery of Art et le Metropolitan Museum. Une case vide signale un tableau encore sous droits : tu peux y accrocher ta propre image, qui reste sur cet appareil. Analyses détaillées : <a href="https://panoramadelart.com">Panorama de l'art</a>.</div></footer>
+<footer style="border-top:1px solid var(--line);color:var(--soft);font-size:15px"><div class="in" style="padding-block:20px 28px">Images : œuvres du domaine public, via Wikimedia Commons, la National Gallery of Art, le Metropolitan Museum et le Cleveland Museum of Art. Une case vide signale un tableau encore sous droits, ou sans photo libre : tu peux y accrocher ta propre image, qui reste sur cet appareil. Analyses détaillées : <a href="https://panoramadelart.com">Panorama de l'art</a>.</div></footer>
 
-<script src="data.js?v=b8996e30"></script>
-<script src="app.js?v=77b83f26"></script>
+<script src="data.js?v=7863752c"></script>
+<script src="app.js?v=fed8b891"></script>
 </body>
 </html>
