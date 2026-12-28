@@ -21,7 +21,7 @@ Avec un compte GitHub gratuit, le dépôt doit être public pour utiliser Pages.
 
 ## Installer sur un téléphone
 
-Ouvre l'adresse du site sur le téléphone, puis touche **Installer**, en haut de la page.
+Ouvre l'adresse du site sur le téléphone en ajoutant `?installer` à la fin : la fenêtre d'installation s'affiche. Le bouton **Installer**, en haut de la page, ouvre la même fenêtre.
 
 Si l'installation ne se lance pas toute seule :
 

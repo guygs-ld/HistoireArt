@@ -286,16 +286,31 @@ hot?.snapshot?.(() => ({ q, cherche, ep }));
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 /* ---- Installation sur l'écran d'accueil et mises à jour (site GitHub seulement) ---- */
 if ($('link[rel=manifest]') && location.protocol.startsWith('http')) {
-  const bouton = $('#installer'), aide = $('#aide-installer'), ua = navigator.userAgent;
-  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const bouton = $('#installer'), aide = $('#aide-installer'), corps = $('#etapes-installer'), ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  const [, marque, num] = ua.match(/(SamsungBrowser|Firefox|EdgA|OPR|DuckDuckGo|YaBrowser)\/(\d+)/) || (/; wv\)/.test(ua) ? [0, 'Fenêtre intégrée', ''] : ua.match(/(Chrome|CriOS|Version)\/(\d+)/)) || [0, 'Inconnu', ''];
+  const integre = document.referrer.startsWith('android-app://'); // page ouverte à l'intérieur d'une autre application
   const ouverte = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  let invite = null;
-  bouton.hidden = !!(ouverte || mem.installee || !(ios || /Android/.test(ua)));
-  $('ol', aide).innerHTML = (ios ? ['Ouvre cette page dans Safari.', 'Touche le bouton Partager, le carré avec une flèche vers le haut.', 'Choisis « Sur l\'écran d\'accueil », puis « Ajouter ».']
-    : ['Ouvre cette page dans Chrome.', 'Touche les trois points, en haut à droite.', 'Choisis « Ajouter à l\'écran d\'accueil », puis « Installer ».']).map(t => `<li>${t}</li>`).join('');
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; bouton.hidden = false; });
-  addEventListener('appinstalled', () => { mem.installee = 1; garde(); bouton.hidden = true; if (aide.open) aide.close(); });
-  bouton.onclick = () => { if (!invite) return aide.showModal(); invite.prompt(); invite = null; };
+  const lien = location.origin + location.pathname + '?installer';
+  let invite = null, fini = false;
+  const liste = l => `<ol>${l.map(t => `<li>${t}</li>`).join('')}</ol>`;
+  const remplis = () => {
+    corps.innerHTML = fini ? '<p>C\'est fait. Cherche l\'icône jaune sur ton écran d\'accueil ou dans tes applications.</p>'
+      : invite ? '<p>Tout est prêt.</p><p><button class="btn plein" data-installe>Installer maintenant</button></p>'
+      : ios ? liste(['Ouvre cette page dans Safari.', 'Touche le bouton Partager, le carré avec une flèche vers le haut.', 'Choisis « Sur l\'écran d\'accueil », puis « Ajouter ».'])
+      : (marque !== 'Chrome' || integre) && android ? `<p>L'installation se fait depuis Chrome.</p><p><a class="btn plein" href="intent://${lien.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(lien)};end">Ouvrir dans Chrome</a></p><p>Si rien ne se passe, touche les trois points, puis « Ouvrir dans Chrome ».</p>`
+      : '<p>Laisse cette fenêtre ouverte une trentaine de secondes : un bouton « Installer maintenant » peut apparaître ici.</p><p>Sinon, à la main :</p>' + liste(['Touche les trois points de Chrome, en haut à droite.', 'Choisis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».', 'Confirme avec « Installer ».']);
+    $('#diag-installer').textContent = `Infos techniques : ${marque === 'Version' ? 'Safari' : marque} ${num}, ${integre ? 'ouvert depuis ' + document.referrer.slice(14).replace(/\/$/, '') : 'onglet normal'}, invitation ${invite ? 'reçue' : fini ? 'terminée' : 'pas reçue'}, service ${navigator.serviceWorker?.controller ? 'actif' : 'inactif'}`;
+  };
+  const montre = () => { remplis(); if (!aide.open) aide.showModal(); };
+  const propose = () => { const i = invite; invite = null; i.prompt(); i.userChoice?.then(() => { if (aide.open) remplis(); }); };
+  bouton.hidden = !!(ouverte || mem.installee || !(ios || android));
+  // On laisse aussi Chrome afficher sa propre invitation
+  addEventListener('beforeinstallprompt', e => { invite = e; fini = false; bouton.hidden = false; if (aide.open) remplis(); });
+  addEventListener('appinstalled', () => { mem.installee = 1; garde(); fini = true; invite = null; bouton.hidden = true; if (aide.open) remplis(); });
+  bouton.onclick = () => { invite ? propose() : montre(); };
+  corps.onclick = e => { if (e.target.closest('[data-installe]') && invite) propose(); };
+  if (new URLSearchParams(location.search).has('installer') && !ouverte) montre();
 
   // Nouvelle version : rechargée tout de suite si tu n'as encore rien touché, sinon proposée
   if ('serviceWorker' in navigator) {

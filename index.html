@@ -229,15 +229,16 @@ dialog footer div{flex:1 1 300px}dialog footer p{font-size:16px;line-height:1.4}
 dialog nav{display:flex;gap:8px;align-items:center}dialog nav button,dialog nav a{min-width:46px;min-height:46px;border:2px solid #fff6;border-radius:99px;display:grid;place-items:center;padding:0 14px;font-weight:650;text-decoration:none}
 #aide-installer{width:min(420px,calc(100vw - 32px));height:max-content;margin:auto;padding:24px;border-radius:18px;background:var(--bg);color:var(--ink)}
 #aide-installer::backdrop{background:#000a}
-#aide-installer ol{margin:14px 0 22px;padding-left:22px;display:grid;gap:10px;list-style:decimal}
+#etapes-installer{display:grid;gap:14px;margin:14px 0 22px}#etapes-installer ol{margin:0;padding-left:22px;display:grid;gap:10px;list-style:decimal}#etapes-installer .btn{cursor:pointer}
+#diag-installer{margin-top:18px;font-size:13px;line-height:1.4;color:var(--soft)}
 </style>
 <dialog id="zoom" aria-label="Tableau en grand"></dialog>
-<dialog id="aide-installer" aria-labelledby="titre-installer"><h2 id="titre-installer" tabindex="-1" autofocus style="outline:0">Installer l'application</h2><ol></ol><form method="dialog"><button class="btn">J'ai compris</button></form></dialog>
+<dialog id="aide-installer" aria-labelledby="titre-installer"><h2 id="titre-installer" tabindex="-1" autofocus style="outline:0">Installer l'application</h2><div id="etapes-installer"></div><form method="dialog"><button class="btn">Fermer</button></form><p id="diag-installer"></p></dialog>
 <div id="maj" role="status" hidden>Nouvelle version prête<button>Actualiser</button></div>
 
 <footer style="border-top:1px solid var(--line);color:var(--soft);font-size:15px"><div class="in" style="padding-block:20px 28px">Images : œuvres du domaine public, via Wikimedia Commons. Une case vide signale un tableau encore sous droits : tu peux y accrocher ta propre image, qui reste sur cet appareil. Analyses détaillées : <a href="https://panoramadelart.com">Panorama de l'art</a>.</div></footer>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=d7b86e2a"></script>
+<script src="app.js?v=5601cfd8"></script>
 </body>
 </html>
