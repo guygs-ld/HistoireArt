@@ -1,1 +1,49 @@
-# HistoireArt
+# Histoire de l'art
+
+Une petite application pour apprendre l'histoire de la peinture : simple, rapide, amusante.
+
+- **Par jour** : un peintre par jour, son histoire en bref et un tableau
+- **Frise** : 27 mouvements, du Moyen Âge à l'art urbain, et 67 peintres
+- **Tableaux** : la galerie, avec recherche et filtres
+- **Quiz** : 10 questions par partie
+
+Il n'y a rien à installer. Pour l'essayer, ouvre `index.html` dans ton navigateur.
+
+## Mettre l'application en ligne
+
+Une fois les fichiers dans le dépôt :
+
+1. ouvre **Settings**, puis **Pages** ;
+2. dans **Branch**, choisis `main` et `/ (root)`, puis **Save** ;
+3. après une minute ou deux, l'adresse du site s'affiche en haut de cette page.
+
+Avec un compte GitHub gratuit, le dépôt doit être public pour utiliser Pages. Le site est alors visible par toute personne qui a l'adresse.
+
+## Les fichiers
+
+| Fichier | Contenu |
+| --- | --- |
+| `index.html` | la page et les styles |
+| `app.js` | l'application |
+| `data.js` | tous les textes : mouvements, peintres, œuvres, anecdotes |
+| `img1`, `img2`, `img3` | les tableaux, en deux tailles (`nom-s.webp` est la vignette) |
+| `fonts` | les polices et leurs licences |
+
+Les images sont réparties dans trois dossiers parce que GitHub accepte 100 fichiers au maximum par envoi depuis le navigateur.
+
+## Modifier un texte ou ajouter un tableau
+
+Tous les textes se changent dans `data.js`. Pour ajouter un tableau :
+
+1. place `nom.webp` et `nom-s.webp` dans `img3` ;
+2. ajoute une ligne à la fin de `data.js`, dans `IMAGES` : `"nom":[largeur,hauteur,largeur de la vignette,"#couleur",3]` (le dernier chiffre est le numéro du dossier) ;
+3. ajoute l'œuvre dans la liste `o` du peintre : `["nom","Titre","date","lieu","ce qu'il faut regarder"]`.
+
+## Tes données
+
+La progression, le record du quiz et les images que tu accroches restent dans ton navigateur. Rien n'est envoyé sur GitHub, et rien ne passe d'un appareil à l'autre.
+
+## Crédits
+
+- Tableaux : œuvres du domaine public, via Wikimedia Commons. Les tableaux encore sous droits sont remplacés par une case vide.
+- Polices : Syne et Hanken Grotesk, sous licence SIL Open Font License 1.1.
