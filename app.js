@@ -284,6 +284,35 @@ const start = s => { if (s?.q?.l && !s.q.l.some(x => x.k?.startsWith('moi_'))) q
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ q, cherche, ep }));
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+/* ---- Installation sur l'écran d'accueil et mises à jour (site GitHub seulement) ---- */
+if ($('link[rel=manifest]') && location.protocol.startsWith('http')) {
+  const bouton = $('#installer'), aide = $('#aide-installer'), ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const ouverte = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let invite = null;
+  bouton.hidden = !!(ouverte || mem.installee || !(ios || /Android/.test(ua)));
+  $('ol', aide).innerHTML = (ios ? ['Ouvre cette page dans Safari.', 'Touche le bouton Partager, le carré avec une flèche vers le haut.', 'Choisis « Sur l\'écran d\'accueil », puis « Ajouter ».']
+    : ['Ouvre cette page dans Chrome.', 'Touche les trois points, en haut à droite.', 'Choisis « Ajouter à l\'écran d\'accueil », puis « Installer ».']).map(t => `<li>${t}</li>`).join('');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; bouton.hidden = false; });
+  addEventListener('appinstalled', () => { mem.installee = 1; garde(); bouton.hidden = true; if (aide.open) aide.close(); });
+  bouton.onclick = () => { if (!invite) return aide.showModal(); invite.prompt(); invite = null; };
+
+  // Nouvelle version : rechargée tout de suite si tu n'as encore rien touché, sinon proposée
+  if ('serviceWorker' in navigator) {
+    let touche = false;
+    for (const t of ['pointerdown', 'keydown', 'wheel']) addEventListener(t, () => { touche = true; }, { once: true, passive: true });
+    const sw = navigator.serviceWorker, verifie = () => sw.controller?.postMessage('verifie');
+    sw.addEventListener('message', e => {
+      if (e.data !== 'nouvelle-version') return;
+      let recent = true; try { recent = Date.now() - (sessionStorage.getItem('histoire-art-maj') || 0) < 6e4; sessionStorage.setItem('histoire-art-maj', Date.now()); } catch { }
+      if (!touche && !recent) location.reload(); else $('#maj').hidden = false;
+    });
+    $('#maj button').onclick = () => location.reload();
+    const lance = () => { sw.register('sw.js').catch(() => { }); verifie(); };
+    document.readyState === 'complete' ? lance() : addEventListener('load', lance);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) verifie(); });
+  }
+}
 // Raccroche tes images, s'il y en a, une fois la page affichée
 (async () => { try { const ks = await base(s => s.getAllKeys()); if (!ks.length) return; const vs = await base(s => s.getAll()); ks.forEach((c, i) => pose(c, vs[i])); refait(); } catch { } })();
 }

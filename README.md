@@ -19,6 +19,17 @@ Une fois les fichiers dans le dépôt :
 
 Avec un compte GitHub gratuit, le dépôt doit être public pour utiliser Pages. Le site est alors visible par toute personne qui a l'adresse.
 
+## Installer sur un téléphone
+
+Ouvre l'adresse du site sur le téléphone, puis touche **Installer**, en haut de la page.
+
+Si l'installation ne se lance pas toute seule :
+
+- **Android** : dans Chrome, touche les trois points, puis « Ajouter à l'écran d'accueil » ;
+- **iPhone** : dans Safari, touche Partager, puis « Sur l'écran d'accueil ».
+
+L'application installée se met à jour seule à l'ouverture. Sans réseau, elle garde les textes et les tableaux déjà vus.
+
 ## Les fichiers
 
 | Fichier | Contenu |
@@ -28,6 +39,7 @@ Avec un compte GitHub gratuit, le dépôt doit être public pour utiliser Pages.
 | `data.js` | tous les textes : mouvements, peintres, œuvres, anecdotes |
 | `img1`, `img2`, `img3` | les tableaux, en deux tailles (`nom-s.webp` est la vignette) |
 | `fonts` | les polices et leurs licences |
+| `manifest.webmanifest`, `icones`, `sw.js` | l'installation sur téléphone et le fonctionnement sans réseau |
 
 Les images sont réparties dans trois dossiers parce que GitHub accepte 100 fichiers au maximum par envoi depuis le navigateur.
 
