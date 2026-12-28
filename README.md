@@ -37,25 +37,23 @@ L'application installée se met à jour seule à l'ouverture. Sans réseau, elle
 | `index.html` | la page et les styles |
 | `app.js` | l'application |
 | `data.js` | tous les textes : mouvements, peintres, œuvres, anecdotes |
-| `img1`, `img2`, `img3` | les tableaux, en deux tailles (`nom-s.webp` est la vignette) |
+| `img1` à `img4` | les tableaux, en deux tailles (`nom-s.webp` est la vignette) |
 | `fonts` | les polices et leurs licences |
 | `manifest.webmanifest`, `icones`, `sw.js` | l'installation sur téléphone et le fonctionnement sans réseau |
-
-Les images sont réparties dans trois dossiers parce que GitHub accepte 100 fichiers au maximum par envoi depuis le navigateur.
 
 ## Modifier un texte ou ajouter un tableau
 
 Tous les textes se changent dans `data.js`. Pour ajouter un tableau :
 
-1. place `nom.webp` et `nom-s.webp` dans `img3` ;
-2. ajoute une ligne à la fin de `data.js`, dans `IMAGES` : `"nom":[largeur,hauteur,largeur de la vignette,"#couleur",3]` (le dernier chiffre est le numéro du dossier) ;
+1. place `nom.webp` et `nom-s.webp` dans `img4` ;
+2. ajoute une ligne à la fin de `data.js`, dans `IMAGES` : `"nom":[largeur,hauteur,largeur de la vignette,"#couleur",4]` (le dernier chiffre est le numéro du dossier) ;
 3. ajoute l'œuvre dans la liste `o` du peintre : `["nom","Titre","date","lieu","ce qu'il faut regarder"]`.
 
 ## Tes données
 
-La progression, le record du quiz et les images que tu accroches restent dans ton navigateur. Rien n'est envoyé sur GitHub, et rien ne passe d'un appareil à l'autre.
+La progression, le record du quiz et les images que tu accroches restent dans ton navigateur. Rien n'est envoyé sur GitHub. Pour passer tes images sur un autre appareil : **Tableaux**, tout en bas, **Enregistrer mes images**, puis **Reprendre un fichier** sur l'autre appareil.
 
 ## Crédits
 
-- Tableaux : œuvres du domaine public, via Wikimedia Commons. Les tableaux encore sous droits sont remplacés par une case vide.
+- Tableaux : œuvres du domaine public, via Wikimedia Commons, la National Gallery of Art (Washington) et le Metropolitan Museum (New York), en libre accès. Les tableaux encore sous droits sont remplacés par une case vide.
 - Polices : Syne et Hanken Grotesk, sous licence SIL Open Font License 1.1.

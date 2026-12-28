@@ -20,12 +20,10 @@ const minus = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, 
 const hasard = n => Math.floor(Math.random() * n);
 const melange = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = hasard(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/* ---- Mémoire de cet appareil : peintres vus, série de jours, record ---- */
-let mem = { vus: {}, serie: 0, dernier: 0, record: 0 };
+/* ---- Mémoire de cet appareil : série de jours, record ---- */
+let mem = { serie: 0, dernier: 0, record: 0 };
 try { mem = { ...mem, ...JSON.parse(localStorage.getItem('histoire-art') || '{}') }; } catch { }
 const garde = () => { try { localStorage.setItem('histoire-art', JSON.stringify(mem)); } catch { } };
-const compteur = () => { $('#vus').innerHTML = `${Object.keys(mem.vus).filter(i => PT[i]).length} / ${PEINTRES.length}`; };
-const marque = id => { if (!mem.vus[id]) { mem.vus[id] = 1; garde(); } compteur(); document.querySelectorAll(`.vign[data-p="${id}"]`).forEach(e => e.classList.add('vu')); };
 
 /* ---- Images : vignette légère d'abord, grande version seulement si l'écran en a besoin ---- */
 function img(k, sizes, { vite, alt = '', cls = '' } = {}) {
@@ -40,7 +38,7 @@ const cartel = k => { const t = TOILES.find(t => t.k === k); return `<p class="c
 function vignette(p) {
   const c = cover(p), k = c || null, r = k ? Math.min(1.5, Math.max(.6, IMAGES[k][0] / IMAGES[k][1])) : .8;
   const H = innerWidth > 760 ? 236 : 216, w = Math.max(150, Math.round(r * H));
-  return `<a class="vign${mem.vus[p.id] ? ' vu' : ''}" data-p="${p.id}" href="#peintre-${p.id}" style="width:${w}px"><i class="${k ? '' : 'case'}" ${k ? `style="background:${IMAGES[k][3]}"` : ''}>${k ? img(k, w + 'px') : ''}</i><b>${court(p)}</b><small>${p.hook}</small></a>`;
+  return `<a class="vign" data-p="${p.id}" href="#peintre-${p.id}" style="width:${w}px"><i class="${k ? '' : 'case'}" ${k ? `style="background:${IMAGES[k][3]}"` : ''}>${k ? img(k, w + 'px') : ''}</i><b>${court(p)}</b><small>${p.hook}</small></a>`;
 }
 
 /* ---- Par jour : même carte pour tout le monde, change à minuit (heure locale). L'ordre ci-dessous démarre le 28 décembre 2026 puis recommence avec un autre tableau et une autre anecdote. ---- */
@@ -58,7 +56,6 @@ function jour() {
   const t2 = k2 && TOILES.find(t => t.k === k2);
   if (!recul) {
     if (mem.dernier !== n) { mem.serie = mem.dernier === n - 1 ? mem.serie + 1 : 1; mem.dernier = n; garde(); }
-    marque(p.id);
   }
   const quand = recul ? '' : mem.serie > 1 ? ` · ${mem.serie} jours de suite` : '';
   const sem = [];
@@ -92,7 +89,7 @@ let friseFaite;
 function frise() {
   if (friseFaite) return; friseFaite = 1;
   vue('frise').innerHTML = `
-  <div class="in tete"><h1>Sept siècles de peinture</h1><p>Chaque couleur est une salle du musée. Fais défiler, ouvre un tableau. Une pastille rouge marque les peintres que tu as déjà vus.</p></div>
+  <div class="in tete"><h1>Sept siècles de peinture</h1><p>Chaque couleur est une salle du musée. Fais défiler, ouvre un tableau.</p></div>
   <nav class="ruban" aria-label="Aller à un mouvement"><div>${MOUVEMENTS.map(m => `<a href="#frise" data-saut="${m.id}" style="${mur(m)}" aria-label="${m.nom}, ${m.d}"><em style="font-style:normal"><span>${m.nom} </span>${debut(m)}</em></a>`).join('')}</div></nav>
   ${MOUVEMENTS.map(m => `<div class="mur salle" data-salle="${m.id}" style="${mur(m)}"><div class="in"><div><p class="d">${m.d}</p><h2>${m.nom}</h2><p class="b">${m.bref}</p><a class="btn" href="#mouvement-${m.id}">Le reconnaître</a></div><div class="rang">${rang(m)}</div></div></div>`).join('')}`;
   const liens = Object.fromEntries([...vue('frise').querySelectorAll('[data-saut]')].map(a => [a.dataset.saut, a]));
@@ -112,12 +109,23 @@ let ep = 0, cherche = '', galerie = TOILES;
 function mosaique() {
   const [, a, b] = EPOQUES[ep], mots = minus(cherche).split(/\s+/).filter(Boolean);
   galerie = TOILES.filter(t => { const an = +t.date.match(/\d{4}/)[0]; return an >= a && an < b && mots.every(w => (t.cle ||= minus([t.titre, t.p.nom, t.lieu, t.date, MV[t.p.mv].nom].join(' '))).includes(w)); });
-  $('#mosa').innerHTML = galerie.map(t => { const [w, h, , c] = IMAGES[t.k], r = Math.min(2.2, w / h); return `<button data-zoom="${t.k}" style="--r:${r.toFixed(3)}"><i style="--c:${c}">${img(t.k, `(max-width:760px) ${Math.round(r * 190)}px, ${Math.round(r * 240)}px`)}</i><b>${t.titre}</b><small>${court(t.p)}, ${t.date}</small></button>`; }).join('') || `<p class="rien">Aucun tableau trouvé. Essaie un peintre, une ville ou un musée.</p>`;
+  $('#mosa').innerHTML = galerie.map(t => { const [w, h, , c] = IMAGES[t.k], r = Math.max(.66, Math.min(2.2, w / h)); return `<button data-zoom="${t.k}" style="--r:${r.toFixed(3)}"><i style="--c:${c}">${img(t.k, `(max-width:760px) ${Math.round(r * 190)}px, ${Math.round(r * 240)}px`)}</i><b>${t.titre}</b><small>${court(t.p)}, ${t.date}</small></button>`; }).join('') || `<p class="rien">Aucun tableau trouvé. Essaie un peintre, une ville ou un musée.</p>`;
+}
+// Les tableaux encore sous droits, à compléter avec tes images, et le passage d'un appareil à l'autre
+function manquants() {
+  const l = ORDRE.flatMap(p => p.o.filter(o => !o[0] || URLS[o[0]]).map(o => [p, o])), n = l.filter(([, o]) => o[0]).length;
+  return `<section class="miens"><h2>Ajouter les tableaux manquants</h2>
+  <p>Ces ${l.length} tableaux sont encore sous droits. Choisis une image pour chacun : elle s'affiche partout dans l'application et reste sur cet appareil.</p>
+  <ul>${l.map(([p, o]) => `<li><span><b>${o[1]}</b><a href="#peintre-${p.id}">${p.nom}</a></span><label class="btn${o[0] ? '' : ' plein'}">${o[0] ? 'Changer' : 'Ajouter'}<input type="file" accept="image/*" data-accroche="${cle(p, o)}" aria-label="Image pour ${attr(o[1])}"></label></li>`).join('')}</ul>
+  <h3>Les retrouver sur un autre appareil</h3>
+  <p>Enregistre tes images dans un fichier et envoie-le sur ta tablette ou ton téléphone. Là-bas, ouvre cette page et choisis « Reprendre un fichier ».</p>
+  <div class="liens"><button class="btn" data-exporte ${n ? '' : 'disabled'}>Enregistrer mes images (${n})</button><label class="btn">Reprendre un fichier<input type="file" accept=".txt,text/plain" data-importe></label></div>
+  <p id="etat-images" role="status"></p></section>`;
 }
 function tableaux() {
   const v = vue('tableaux'); if (v.firstChild) return;
   v.innerHTML = `<div class="in"><div class="tete"><h1>Les tableaux célèbres</h1><p>${TOILES.length} chefs-d'œuvre. Touche une image pour l'agrandir et savoir quoi regarder.</p></div>
-  <div class="outils"><input id="cherche" type="search" placeholder="Monet, Louvre, Madrid…" aria-label="Chercher un tableau, un peintre ou un musée" autocomplete="off"><div class="puces">${EPOQUES.map((e, i) => `<button data-ep="${i}" aria-pressed="${i === ep}">${e[0].replace(/^([XVI]+)e$/, '$1<sup style="font-size:.7em;line-height:0">e</sup>')}</button>`).join('')}</div></div><div class="mosa" id="mosa"></div></div>`;
+  <div class="outils"><input id="cherche" type="search" placeholder="Monet, Louvre, Madrid…" aria-label="Chercher un tableau, un peintre ou un musée" autocomplete="off"><div class="puces">${EPOQUES.map((e, i) => `<button data-ep="${i}" aria-pressed="${i === ep}">${e[0].replace(/^([XVI]+)e$/, '$1<sup style="font-size:.7em;line-height:0">e</sup>')}</button>`).join('')}</div></div><div class="mosa" id="mosa"></div>${manquants()}</div>`;
   $('#cherche').value = cherche;
   $('#cherche').addEventListener('input', e => { cherche = e.target.value; mosaique(); });
   mosaique();
@@ -154,7 +162,6 @@ function peintre(id) {
   ${autres.length ? `<div class="in oeuvres" style="${mur(m)}">${autres.map(o => oeuvre(o, p)).join('')}</div>` : ''}
   ${amis.length ? `<div class="in memes"><h2>Dans la même salle</h2><div class="rang">${amis.map(vignette).join('')}</div></div>` : ''}
   ${suite(ORDRE[i - 1], ORDRE[i + 1], 'peintre')}`;
-  marque(id);
 }
 function mouvement(id) {
   const m = MV[id], i = MOUVEMENTS.indexOf(m), ps = ORDRE.filter(p => p.mv === id), k = ps.map(p => cover(p)).find(k => k);
@@ -231,11 +238,40 @@ async function accroche(c, f, cadreVide) {
     const b = await new Promise(ok => t.toBlob(ok, 'image/webp', .86));
     x.drawImage(i, 0, 0, 1, 1); const [R, G, B] = x.getImageData(0, 0, 1, 1).data, v = { b, w, h, m: `rgb(${R},${G},${B})` };
     pose(c, v); refait();
-    await base(s => s.put(v, c)).catch(() => { });
-  } catch { cadreVide.querySelector('.aide').textContent = "Ce fichier n'est pas une image lisible. Essaie un JPG ou un PNG."; }
+    await base(s => s.put(v, c)).catch(() => { }); navigator.storage?.persist?.().catch(() => { });
+  } catch { (cadreVide?.querySelector('.aide') || $('#etat-images')).textContent = "Ce fichier n'est pas une image lisible. Essaie un JPG ou un PNG."; }
 }
 function decroche(k) { const c = k.slice(4), o = place(c); o[0] = null; URL.revokeObjectURL(URLS[k]); delete URLS[k]; delete IMAGES[k]; if (q?.l.some(x => x.k === k)) q = null; base(s => s.delete(c)).catch(() => { }); refait(); }
-document.addEventListener('change', e => { const c = e.target.dataset?.accroche; if (c && e.target.files[0]) accroche(c, e.target.files[0], e.target.closest('.case.grande')); });
+document.addEventListener('change', e => { if (e.target.dataset?.importe !== undefined && e.target.files[0]) return importe(e.target.files[0]); const c = e.target.dataset?.accroche; if (c && e.target.files[0]) accroche(c, e.target.files[0], e.target.closest('.case.grande')); });
+// Toutes tes images dans un seul fichier, à reprendre sur un autre appareil
+const etat = t => { $('#etat-images').textContent = t; };
+const enTexte = b => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(b); });
+async function exporte() {
+  try {
+    const [ks, vs] = [await base(s => s.getAllKeys()), await base(s => s.getAll())], images = {};
+    for (let i = 0; i < ks.length; i++) { const { b, w, h, m } = vs[i]; images[ks[i]] = { w, h, m, d: await enTexte(b) }; }
+    const f = new File([JSON.stringify({ application: 'histoire-art', images })], 'mes-tableaux.txt', { type: 'text/plain' });
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) {
+      try { await navigator.share({ files: [f], title: 'Mes tableaux' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(f), download: f.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
+    etat('Le fichier « mes-tableaux.txt » est dans tes téléchargements.');
+  } catch { etat("Le fichier n'a pas pu être créé. Réessaie."); }
+}
+async function importe(f) {
+  try {
+    const { application, images } = JSON.parse(await f.text()); if (application !== 'histoire-art') throw 0;
+    let n = 0;
+    for (const [c, { w, h, m, d }] of Object.entries(images)) {
+      const o = place(c), [, type, code] = /^data:(image\/(?:webp|png|jpeg));base64,([\w+/=]+)$/.exec(d) || [];
+      if (!o || (o[0] && !URLS[o[0]]) || !code || !(w > 0 && h > 0) || !/^rgb\(\d+,\d+,\d+\)$/.test(m)) continue;
+      const v = { b: new Blob([Uint8Array.from(atob(code), x => x.charCodeAt(0))], { type }), w: +w, h: +h, m };
+      pose(c, v); await base(s => s.put(v, c)); n++;
+    }
+    refait(); etat(n ? `${n} image${n > 1 ? 's reprises' : ' reprise'}.` : 'Ce fichier ne contient aucune image à reprendre.');
+    navigator.storage?.persist?.().catch(() => { });
+  } catch { etat("Ce fichier ne vient pas de l'application. Choisis « mes-tableaux.txt »."); }
+}
 const image = l => [...l || []].find(f => f.type.startsWith('image/'));
 addEventListener('paste', e => {
   const f = image(e.clipboardData?.files), l = [...document.querySelectorAll('[data-vue]:not([hidden]) .case.grande')], c = l.find(x => x.matches(':hover')) || l[0];
@@ -260,7 +296,7 @@ function route() {
 }
 addEventListener('hashchange', () => { pile++; route(); });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-zoom],[data-saut],[data-recul],[data-retour],[data-ep],[data-choix],[data-suivant],[data-rejoue],[data-pas],[data-ferme],[data-retire],.toile'); if (!t) return;
+  const t = e.target.closest('[data-zoom],[data-saut],[data-recul],[data-retour],[data-ep],[data-choix],[data-suivant],[data-rejoue],[data-pas],[data-ferme],[data-retire],[data-exporte],.toile'); if (!t) return;
   const d = t.dataset;
   if (d.zoom) { const p = TOILES.find(x => x.k === d.zoom).p; ouvre(d.zoom, t.closest('.mosa') ? galerie : TOILES.filter(x => x.p === p)); }
   else if (d.saut) { e.preventDefault(); vue('frise').querySelector(`[data-salle=${d.saut}]`).scrollIntoView(); }
@@ -273,6 +309,7 @@ document.addEventListener('click', e => {
   else if (d.pas) pas(+d.pas);
   else if ('ferme' in d) dlg.close();
   else if (d.retire) decroche(d.retire);
+  else if (d.exporte !== undefined) exporte();
   else if (t.classList.contains('toile')) { const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (t.classList.toggle('gros')) { t.scrollLeft = x * t.scrollWidth - r.width / 2; t.scrollTop = y * t.scrollHeight - r.height / 2; } }
 });
 // Au survol ou au toucher d'une vignette, la grande image commence déjà à charger
@@ -280,7 +317,7 @@ const chaud = new Set();
 document.addEventListener('pointerover', e => { const p = PT[e.target.closest?.('.vign')?.dataset.p], k = p && cover(p); if (k && !chaud.has(k)) { chaud.add(k); new Image().src = grande(k); } }, { passive: true });
 
 /* ---- Démarrage (une nouvelle version de la page ne fait pas perdre la partie en cours) ---- */
-const start = s => { if (s?.q?.l && !s.q.l.some(x => x.k?.startsWith('moi_'))) q = s.q; if (s?.cherche) cherche = s.cherche; if (s?.ep) ep = s.ep; compteur(); route(); };
+const start = s => { if (s?.q?.l && !s.q.l.some(x => x.k?.startsWith('moi_'))) q = s.q; if (s?.cherche) cherche = s.cherche; if (s?.ep) ep = s.ep; route(); };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ q, cherche, ep }));
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});

@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/syne.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Idée : un musée. Chaque mouvement est une salle avec sa couleur de mur ; la pastille rouge marque les peintres déjà vus. */
+/* Idée : un musée. Chaque mouvement est une salle avec sa couleur de mur. */
 @font-face{font-family:Syne;src:url(fonts/syne.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:Hanken;src:url(fonts/hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141114);--ink:light-dark(#19141b,#f3eff1);--soft:light-dark(#5e5661,#b3abb3);--line:light-dark(#e4dfe5,#332d34);--card:light-dark(#f5f2f6,#1f1a20);--red:#e5321c;--redtxt:light-dark(#c42713,#ff7a63)}
@@ -38,8 +38,6 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(16px,4vw);max-width:1240px;margin:auto}
 header>a{font:700 20px/1.1 Syne,sans-serif;text-decoration:none}
-#vus{color:var(--soft);font-size:15px;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.pt{width:12px;height:12px;border-radius:50%;background:var(--red);flex:none;display:inline-block}
 #nav{display:flex;gap:4px}
 #nav a{display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 14px;border-radius:99px;text-decoration:none;font-weight:600;font-size:16px}
 #nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
@@ -48,7 +46,6 @@ main{min-height:80vh}
 #installer{min-height:44px;padding:6px 18px;font-size:16px;cursor:pointer}#installer[hidden],#maj[hidden]{display:none}
 #maj{position:fixed;z-index:10;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap;box-shadow:0 8px 30px #0005}
 #maj button{min-height:44px;padding:6px 18px;border-radius:99px;background:var(--bg);color:var(--ink);font-weight:650;cursor:pointer}
-@media(max-width:430px){#installer:not([hidden])+#vus{display:none}}
 @media(max-width:760px){
  #maj{bottom:84px}
  #nav{position:fixed;z-index:9;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;padding:4px 4px 6px;gap:0}
@@ -65,7 +62,6 @@ main{min-height:80vh}
   <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.6c-.9.5-1.3 1-1.3 2"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>Quiz</a>
  </nav>
  <button id="installer" class="btn plein" hidden>Installer</button>
- <span id="vus" title="Peintres dont tu as ouvert la fiche"></span>
 </header>
 
 <main id="main">
@@ -138,7 +134,6 @@ main{min-height:80vh}
 .vign img{height:100%;width:100%;object-fit:cover}
 .vign b{display:block;font:700 18px/1.2 Syne,sans-serif;margin-top:14px}
 .vign small{display:block;font-size:15px;line-height:1.3;margin-top:3px}
-.vign.vu i::after{content:"";position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2.5px var(--m,var(--bg))}
 .case{background:color-mix(in srgb,var(--t,var(--ink)) 9%,var(--m,var(--bg)))}
 .case.grande{width:min(460px,86vw);max-width:100%;aspect-ratio:4/3;display:grid;place-content:center;justify-items:center;gap:10px;padding:18px;text-align:center;border:2px solid var(--t);color:var(--t)}
 .case label{cursor:pointer;position:relative}
@@ -179,6 +174,10 @@ main{min-height:80vh}
 .oeuvres{display:grid;gap:clamp(36px,5vw,64px);padding-bottom:clamp(36px,5vw,64px)}
 .oeuvre{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,44px);align-items:center}
 .oeuvre .cadre img{max-height:min(74vh,660px)}
+.miens{border-top:1px solid var(--line);margin-top:56px;padding-top:36px}.miens>p{max-width:62ch;margin-top:8px}.miens h3{margin-top:34px}
+.miens ul{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 36px}
+.miens li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.miens li b{display:block;line-height:1.3}.miens li a{color:var(--soft);font-size:15px}.miens .btn{cursor:pointer;position:relative;flex:none}.miens .liens{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.miens .btn:disabled{opacity:.45;cursor:default}
 .btn input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.btn:focus-within{outline:3px solid var(--red);outline-offset:3px}
 .lien{text-decoration:underline;text-underline-offset:4px;font-weight:600;min-height:44px}
 .fiche .duo .case.grande{margin:auto}.oeuvre .case.grande{background:var(--m);width:100%}.aide:empty{display:none}.aide{font-size:15px}
@@ -236,9 +235,9 @@ dialog nav{display:flex;gap:8px;align-items:center}dialog nav button,dialog nav 
 <dialog id="aide-installer" aria-labelledby="titre-installer"><h2 id="titre-installer" tabindex="-1" autofocus style="outline:0">Installer l'application</h2><div id="etapes-installer"></div><form method="dialog"><button class="btn">Fermer</button></form><p id="diag-installer"></p></dialog>
 <div id="maj" role="status" hidden>Nouvelle version prête<button>Actualiser</button></div>
 
-<footer style="border-top:1px solid var(--line);color:var(--soft);font-size:15px"><div class="in" style="padding-block:20px 28px">Images : œuvres du domaine public, via Wikimedia Commons. Une case vide signale un tableau encore sous droits : tu peux y accrocher ta propre image, qui reste sur cet appareil. Analyses détaillées : <a href="https://panoramadelart.com">Panorama de l'art</a>.</div></footer>
+<footer style="border-top:1px solid var(--line);color:var(--soft);font-size:15px"><div class="in" style="padding-block:20px 28px">Images : œuvres du domaine public, via Wikimedia Commons, la National Gallery of Art et le Metropolitan Museum. Une case vide signale un tableau encore sous droits : tu peux y accrocher ta propre image, qui reste sur cet appareil. Analyses détaillées : <a href="https://panoramadelart.com">Panorama de l'art</a>.</div></footer>
 
-<script src="data.js?v=d7b86e2a"></script>
-<script src="app.js?v=65d542aa"></script>
+<script src="data.js?v=b8996e30"></script>
+<script src="app.js?v=77b83f26"></script>
 </body>
 </html>
